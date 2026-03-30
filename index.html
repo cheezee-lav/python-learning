@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python データ分析 学習サイト</title>
+<style>
+:root {
+  --bg:#0f1117;--bg2:#1a1d27;--bg3:#252836;--bg4:#1e2235;
+  --accent:#4f8ef7;--accent2:#7c3aed;--green:#10b981;
+  --yellow:#f59e0b;--red:#ef4444;--text:#e2e8f0;--text2:#94a3b8;
+  --border:#2d3148;--sql:#f59e0b;--py:#4f8ef7;--snow:#29b5e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;display:flex;height:100vh;overflow:hidden}
+
+/* ── Sidebar ── */
+#sidebar{width:270px;min-width:270px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+#sidebar-header{padding:18px 14px 14px;border-bottom:1px solid var(--border)}
+#sidebar-header h1{font-size:14px;font-weight:700;color:var(--snow);letter-spacing:.4px}
+#sidebar-header p{font-size:11px;color:var(--text2);margin-top:3px}
+#progress-bar-wrap{margin-top:10px;background:var(--bg3);border-radius:99px;height:5px}
+#progress-bar{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .4s}
+#progress-label{font-size:11px;color:var(--text2);margin-top:5px}
+#nav{flex:1;overflow-y:auto;padding:6px 0}
+.nav-section{padding:10px 14px 3px;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;font-size:12px;color:var(--text2);transition:all .15s;border-left:3px solid transparent;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(79,142,247,.1);color:var(--accent);border-left-color:var(--accent)}
+.nav-item.done .nav-num{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+.nav-num{width:19px;height:19px;border-radius:50%;background:var(--bg3);font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;border:1px solid var(--border)}
+.nav-item.active .nav-num{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── Main ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#lesson-title{font-size:17px;font-weight:700}
+#lesson-badge{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;white-space:nowrap}
+.badge-basic{background:rgba(79,142,247,.15);color:var(--accent)}
+.badge-analysis{background:rgba(124,58,237,.15);color:#a78bfa}
+#content{flex:1;overflow-y:auto;padding:28px 32px;max-width:920px;width:100%;margin:0 auto}
+
+/* ── Lesson text ── */
+.lesson-intro{font-size:14px;color:var(--text2);line-height:1.9;margin-bottom:24px;background:var(--bg4);border-left:3px solid var(--snow);padding:14px 16px;border-radius:0 8px 8px 0}
+h2{font-size:18px;font-weight:700;margin:28px 0 10px;color:var(--text)}
+h2:first-of-type{margin-top:0}
+h3{font-size:14px;font-weight:700;margin:20px 0 8px;color:var(--accent)}
+p{font-size:13px;line-height:1.8;color:var(--text2);margin-bottom:10px}
+code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-family:'Consolas','Monaco',monospace;font-size:12px;color:#c3e88d}
+
+/* ── Code blocks ── */
+.code-block{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:12px 0}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border)}
+.code-lang{font-size:11px;font-weight:700;letter-spacing:.5px}
+.lang-py{color:var(--py)}
+.lang-snow{color:var(--snow)}
+.copy-btn{font-size:11px;color:var(--text2);background:none;border:none;cursor:pointer;padding:2px 8px;border-radius:4px;transition:all .15s}
+.copy-btn:hover{background:var(--border);color:var(--text)}
+pre{padding:14px 16px;overflow-x:auto;font-size:12.5px;line-height:1.75;font-family:'Consolas','Monaco',monospace}
+.kw{color:#c792ea}.fn{color:#82aaff}.st{color:#c3e88d}.nm{color:#f78c6c}.cm{color:#546e7a;font-style:italic}.op{color:#89ddff}.bi{color:#ffcb6b}
+
+/* ── Compare grid ── */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.compare-block{background:var(--bg3);border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.compare-header{padding:7px 13px;font-size:11px;font-weight:700;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+.ch-snow{color:var(--snow);background:rgba(41,181,232,.05)}
+.ch-py{color:var(--py);background:rgba(79,142,247,.05)}
+.compare-block pre{padding:11px 13px;font-size:12px}
+
+/* ── Tips ── */
+.tip{display:flex;gap:11px;border-radius:10px;padding:13px 15px;margin:12px 0}
+.tip.info{background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2)}
+.tip.warn{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2)}
+.tip.snow{background:rgba(41,181,232,.07);border:1px solid rgba(41,181,232,.2)}
+.tip.success{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2)}
+.tip-icon{font-size:17px;flex-shrink:0;line-height:1.5}
+.tip-body{font-size:13px;color:var(--text2);line-height:1.75}
+.tip-body strong{color:var(--text)}
+
+/* ── Quiz ── */
+.quiz-section{margin-top:28px}
+.quiz-section-title{font-size:13px;font-weight:700;color:var(--yellow);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.quiz-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:10px}
+.quiz-q{font-size:13px;line-height:1.75;margin-bottom:12px;color:var(--text)}
+.quiz-q code{font-size:12px}
+.quiz-options{display:flex;flex-direction:column;gap:7px}
+.quiz-opt{padding:9px 13px;border-radius:7px;border:1px solid var(--border);cursor:pointer;font-size:13px;transition:all .15s;background:var(--bg2);color:var(--text2)}
+.quiz-opt:hover{border-color:var(--accent);color:var(--text)}
+.quiz-opt.correct{background:rgba(16,185,129,.1);border-color:var(--green);color:var(--green);pointer-events:none}
+.quiz-opt.wrong{background:rgba(239,68,68,.1);border-color:var(--red);color:var(--red);pointer-events:none}
+.quiz-opt.disabled{pointer-events:none;opacity:.5}
+.quiz-feedback{margin-top:8px;font-size:12px;padding:7px 11px;border-radius:7px;display:none;line-height:1.6}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(16,185,129,.1);color:var(--green)}
+.quiz-feedback.ng{background:rgba(239,68,68,.1);color:var(--red)}
+
+/* ── Practice ── */
+.practice-box{background:var(--bg4);border:1px solid rgba(124,58,237,.3);border-radius:10px;padding:16px;margin-top:20px}
+.practice-title{font-size:13px;font-weight:700;color:#a78bfa;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.practice-q{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:10px}
+.practice-hint{display:none;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:7px;padding:10px 13px;font-size:12px;color:var(--text2);margin-top:8px;line-height:1.7}
+.practice-hint.show{display:block}
+.practice-ans{display:none;margin-top:10px}
+.practice-ans.show{display:block}
+.hint-btn,.ans-btn{font-size:12px;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .15s;margin-right:6px}
+.hint-btn:hover{border-color:#a78bfa;color:#a78bfa}
+.ans-btn:hover{border-color:var(--green);color:var(--green)}
+
+/* ── Nav buttons ── */
+#nav-buttons{padding:14px 28px;border-top:1px solid var(--border);background:var(--bg2);display:flex;justify-content:space-between;align-items:center}
+.nav-btn{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg3);color:var(--text);transition:all .15s}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-btn.primary:hover{background:#3b7de0}
+.nav-btn:disabled{opacity:.3;cursor:default;pointer-events:none}
+#lesson-counter{font-size:12px;color:var(--text2)}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div id="sidebar-header">
+    <h1>🐍 Python for Data Analysis</h1>
+    <p>Snowflake SQLユーザー向け Python 入門</p>
+    <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+    <div id="progress-label">0 / 11 レッスン完了</div>
+  </div>
+  <div id="nav"></div>
+</div>
+<div id="main">
+  <div id="topbar">
+    <div id="lesson-title"></div>
+    <span id="lesson-badge"></span>
+  </div>
+  <div id="content"></div>
+  <div id="nav-buttons">
+    <button class="nav-btn" id="btn-prev" onclick="navigate(-1)">← 前へ</button>
+    <span id="lesson-counter"></span>
+    <button class="nav-btn primary" id="btn-next" onclick="navigate(1)">次へ →</button>
+  </div>
+</div>
+
+<script>
+// ─── helpers ───────────────────────────────────────────────────
+function cb(lang,code){
+  const l = lang==='snow'?'SNOWFLAKE SQL':lang.toUpperCase();
+  const cls = `lang-${lang}`;
+  return `<div class="code-block"><div class="code-header"><span class="code-lang ${cls}">${l}</span><button class="copy-btn" onclick="copyCode(this)">コピー</button></div><pre>${code}</pre></div>`;
+}
+function cmp(l1,c1,l2,c2){
+  const h1=l1==='snow'?'SNOWFLAKE SQL':l1.toUpperCase();
+  const h2=l2==='snow'?'SNOWFLAKE SQL':l2.toUpperCase();
+  return `<div class="compare-grid">
+    <div class="compare-block"><div class="compare-header ch-snow">${h1}</div><pre>${c1}</pre></div>
+    <div class="compare-block"><div class="compare-header ch-py">${h2}</div><pre>${c2}</pre></div>
+  </div>`;
+}
+function tip(type,icon,html){ return `<div class="tip ${type}"><div class="tip-icon">${icon}</div><div class="tip-body">${html}</div></div>`; }
+function quiz(q,opts,ans,fb){
+  const optsHtml = opts.map((o,i)=>`<div class="quiz-opt" onclick="answer(this,${i===ans})">${o}</div>`).join('');
+  return `<div class="quiz-box" ><div class="quiz-q">${q}</div><div class="quiz-options">${optsHtml}</div><div class="quiz-feedback">${fb}</div></div>`;
+}
+function quizSection(items){
+  return `<div class="quiz-section"><div class="quiz-section-title">📝 確認クイズ</div>${items.join('')}</div>`;
+}
+function practice(title,q,hint,ansCode){
+  const id = 'p'+Math.random().toString(36).slice(2);
+  return `<div class="practice-box">
+    <div class="practice-title">✏️ 練習問題 — ${title}</div>
+    <div class="practice-q">${q}</div>
+    <button class="hint-btn" onclick="toggleEl('hint-${id}')">ヒントを見る</button>
+    <button class="ans-btn" onclick="toggleEl('ans-${id}')">答えを見る</button>
+    <div class="practice-hint" id="hint-${id}">${hint}</div>
+    <div class="practice-ans" id="ans-${id}">${cb('py',ansCode)}</div>
+  </div>`;
+}
+
+// ─── lessons ───────────────────────────────────────────────────
+const lessons = [
+{
+  title:"Pythonとは？Snowflakeとの関係", badge:"basic",
+  content:`
+<div class="lesson-intro">
+  SnowflakeでSQLを書いているあなたは、すでにデータの考え方を持っています。このコースでは<strong>「SnowflakeのSQL」と「Python」を並べて比較</strong>しながら学習します。SQLを知っているからこそ、Pythonは最速で身につきます！
+</div>
+
+<h2>PythonとSnowflake SQLの役割分担</h2>
+${cmp('snow',`<span class="cm">-- Snowflake: データの取得・集計が得意</span>
+<span class="kw">SELECT</span> region, <span class="fn">SUM</span>(amount) <span class="kw">AS</span> total
+<span class="kw">FROM</span> sales.public.orders
+<span class="kw">GROUP BY</span> region
+<span class="kw">ORDER BY</span> total <span class="kw">DESC</span>;`,'py',`<span class="cm"># Python: 取得したデータを加工・可視化が得意</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+df = pd.<span class="fn">read_sql</span>(sql, engine)  <span class="cm"># SQL結果を受け取る</span>
+df.<span class="fn">plot</span>(kind=<span class="st">"bar"</span>)           <span class="cm"># グラフ化`)}
+
+<h2>Pythonでできること</h2>
+${tip('snow','❄️','<strong>Snowflakeと組み合わせると最強！</strong><br>SnowflakeでSQLを実行してデータを取得 → PythonのPandasで細かい加工 → matplotlibでグラフ化、という流れが実務の王道です。')}
+
+${cb('py',`<span class="cm"># Pythonの基本 — printで画面に出力する</span>
+<span class="fn">print</span>(<span class="st">"Hello, Python!"</span>)   <span class="cm"># Hello, Python!</span>
+<span class="fn">print</span>(<span class="nm">10</span> <span class="op">+</span> <span class="nm">20</span>)          <span class="cm"># 30</span>
+<span class="fn">print</span>(<span class="nm">100</span> <span class="op">/</span> <span class="nm">4</span>)          <span class="cm"># 25.0</span>
+<span class="fn">print</span>(<span class="nm">2</span> <span class="op">**</span> <span class="nm">10</span>)          <span class="cm"># 1024  ← 2の10乗</span>
+
+<span class="cm"># コメントは # を使う（SnowflakeのSQL「--」と同じ役割）</span>
+<span class="cm"># この行はプログラムとして実行されない</span>`)}
+
+${tip('warn','⚠️','<strong>Pythonは「インデント（字下げ）」が超重要！</strong><br>SnowflakeのSQLはスペースや改行を気にしませんが、Pythonではスペース4つの字下げがコードの構造を表します。ずれるとエラーになります。')}
+
+${quizSection([
+  quiz('Pythonのコメントに使う記号は？',['A.  <code>--</code>（SQLと同じ）','B.  <code>#</code>','C.  <code>//</code>'],1,'B が正解！SQLは <code>--</code>、Pythonは <code>#</code> です。'),
+  quiz('Pythonで画面に文字を表示するための関数は？',['A.  <code>echo()</code>','B.  <code>console.log()</code>','C.  <code>print()</code>'],2,'C が正解！<code>print()</code> がPythonの出力関数です。'),
+  quiz('2の8乗をPythonで計算する式は？',['A.  <code>2 * 8</code>','B.  <code>2 ^ 8</code>','C.  <code>2 ** 8</code>'],2,'C が正解！Pythonのべき乗は <code>**</code> です。<code>^</code> はビット演算なので注意。'),
+])}
+${practice('最初の一歩',
+  '以下の3つを <code>print()</code> で出力するコードを書いてみましょう。<br>① 自分の名前（文字列）　② 今年の年（整数）　③ 1234 ÷ 7 の結果',
+  '<code>print("テキスト")</code> で文字列、<code>print(数値)</code> で数値を出力できます。',
+  `<span class="fn">print</span>(<span class="st">"田中太郎"</span>)   <span class="cm"># ① 名前</span>
+<span class="fn">print</span>(<span class="nm">2025</span>)        <span class="cm"># ② 年</span>
+<span class="fn">print</span>(<span class="nm">1234</span> <span class="op">/</span> <span class="nm">7</span>)    <span class="cm"># ③ 割り算 → 176.28571428571428`)}
+`
+},
+{
+  title:"変数とデータ型", badge:"basic",
+  content:`
+<div class="lesson-intro">
+  Snowflakeのテーブル列には <code>VARCHAR</code>、<code>NUMBER</code>、<code>BOOLEAN</code> などの型があります。Pythonにも同じように型がありますが、<strong>宣言しなくても自動で型が決まります</strong>。これを「動的型付け」といいます。
+</div>
+
+<h2>変数の作り方（型宣言なし！）</h2>
+${cmp('snow',`<span class="cm">-- Snowflakeは型を明示する</span>
+<span class="kw">CREATE TABLE</span> users (
+  name    <span class="bi">VARCHAR</span>(100),
+  age     <span class="bi">NUMBER</span>(3),
+  score   <span class="bi">FLOAT</span>,
+  active  <span class="bi">BOOLEAN</span>
+);`,'py',`<span class="cm"># Pythonは型を書かなくてOK</span>
+name   = <span class="st">"田中太郎"</span>   <span class="cm"># str（文字列）</span>
+age    = <span class="nm">28</span>          <span class="cm"># int（整数）</span>
+score  = <span class="nm">95.5</span>        <span class="cm"># float（小数）</span>
+active = <span class="bi">True</span>        <span class="cm"># bool（真偽値）</span>`)}
+
+<h2>型の確認と変換</h2>
+${cb('py',`<span class="cm"># type()で型を確認できる</span>
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="st">"hello"</span>))  <span class="cm"># &lt;class 'str'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="nm">42</span>))       <span class="cm"># &lt;class 'int'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(<span class="nm">3.14</span>))    <span class="cm"># &lt;class 'float'&gt;</span>
+
+<span class="cm"># 型変換 ← SnowflakeのCAST()や::演算子と同じ考え方</span>
+<span class="cm"># Snowflake: '42'::NUMBER  または  CAST('42' AS NUMBER)</span>
+num = <span class="fn">int</span>(<span class="st">"42"</span>)      <span class="cm"># str → int</span>
+flt = <span class="fn">float</span>(<span class="st">"3.14"</span>) <span class="cm"># str → float</span>
+s   = <span class="fn">str</span>(<span class="nm">100</span>)       <span class="cm"># int → str</span>
+<span class="fn">print</span>(num + <span class="nm">1</span>)       <span class="cm"># 43</span>`)}
+
+<h2>文字列の操作</h2>
+${cmp('snow',`<span class="cm">-- Snowflakeの文字列関数</span>
+<span class="fn">TRIM</span>(name)
+<span class="fn">UPPER</span>(name)
+<span class="fn">LENGTH</span>(name)
+<span class="fn">SUBSTR</span>(name, <span class="nm">1</span>, <span class="nm">3</span>)
+<span class="fn">REPLACE</span>(name,<span class="st">'旧'</span>,<span class="st">'新'</span>)
+name <span class="op">||</span> <span class="st">' さん'</span>  <span class="cm">-- 結合</span>`,'py',`<span class="cm"># Pythonの文字列メソッド</span>
+name.<span class="fn">strip</span>()
+name.<span class="fn">upper</span>()
+<span class="fn">len</span>(name)
+name[<span class="nm">0</span>:<span class="nm">3</span>]          <span class="cm"># スライス</span>
+name.<span class="fn">replace</span>(<span class="st">'旧'</span>,<span class="st">'新'</span>)
+name <span class="op">+</span> <span class="st">' さん'</span>      <span class="cm"># 結合`)}
+
+${cb('py',`<span class="cm"># f-string（文字列の中に変数を埋め込む）</span>
+<span class="cm"># SnowflakeのCONCAT()より便利！</span>
+name  = <span class="st">"鈴木"</span>
+score = <span class="nm">92.5</span>
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"{name}さんのスコアは{score}点です"</span>)
+<span class="cm"># → 鈴木さんのスコアは92.5点です</span>
+
+<span class="cm"># NULLの扱い ← SnowflakeのNVL()と同じ考え</span>
+<span class="cm"># Snowflake: NVL(value, 'デフォルト')</span>
+value = <span class="bi">None</span>
+result = value <span class="kw">if</span> value <span class="kw">is not</span> <span class="bi">None</span> <span class="kw">else</span> <span class="st">"デフォルト"</span>
+<span class="fn">print</span>(result)  <span class="cm"># デフォルト`)}
+
+${tip('snow','❄️','<strong>SnowflakeのNULL = PythonのNone</strong><br>Snowflakeで <code>IS NULL</code> / <code>NVL()</code> を使うように、Pythonでは <code>x is None</code> / <code>x is not None</code> で判定します。')}
+
+${quizSection([
+  quiz('Pythonで <code>"123"</code>（文字列）を整数に変換する正しいコードは？',['A.  <code>str(123)</code>','B.  <code>int("123")</code>','C.  <code>float("123")</code>'],1,'B が正解！<code>int()</code> で文字列を整数に変換します。SnowflakeのCAST("123" AS NUMBER)と同じ発想です。'),
+  quiz('変数 <code>x = 3.14</code> の型は何？',['A.  str','B.  int','C.  float'],2,'C が正解！小数点のある数値は <code>float</code> 型です。'),
+  quiz('f-string で変数を埋め込むには？',['A.  <code>"Hello " + name</code> のみ','B.  <code>f"Hello {name}"</code>','C.  <code>"Hello %s" % name</code>'],1,'B が正解！<code>f"..."</code> の中で <code>{変数名}</code> と書くと変数の値が埋め込まれます。一番読みやすい書き方です。'),
+])}
+${practice('変数と文字列',
+  '変数 <code>product</code>（商品名）と <code>price</code>（価格）を定義して、<br><code>「商品名: りんご、価格: 150円」</code> と表示するコードを書きましょう。',
+  'f-string を使うと <code>f"商品名: {product}、価格: {price}円"</code> のように書けます。',
+  `product = <span class="st">"りんご"</span>
+price   = <span class="nm">150</span>
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"商品名: {product}、価格: {price}円"</span>)
+<span class="cm"># → 商品名: りんご、価格: 150円`)}
+`
+},
+{
+  title:"リストと辞書", badge:"basic",
+  content:`
+<div class="lesson-intro">
+  Pythonには「複数の値をまとめる」ためのデータ構造があります。<strong>リスト（list）</strong>は順番付きの箱、<strong>辞書（dict）</strong>は「列名：値」のペアです。Pandasのデータフレームを理解するための土台になります。
+</div>
+
+<h2>リスト（list）</h2>
+<p>SQLの <code>IN ('A','B','C')</code> のように、複数の値を1つの変数にまとめられます。</p>
+${cb('py',`<span class="cm"># リストの作成（[ ] を使う）</span>
+regions  = [<span class="st">"東京"</span>, <span class="st">"大阪"</span>, <span class="st">"名古屋"</span>]
+amounts  = [<span class="nm">1200</span>, <span class="nm">980</span>, <span class="nm">750</span>, <span class="nm">1500</span>, <span class="nm">430</span>]
+
+<span class="cm"># 要素の取得（0から始まるインデックス）</span>
+<span class="fn">print</span>(regions[<span class="nm">0</span>])   <span class="cm"># "東京"（最初）</span>
+<span class="fn">print</span>(regions[<span class="nm">2</span>])   <span class="cm"># "名古屋"（3番目）</span>
+<span class="fn">print</span>(regions[-<span class="nm">1</span>])  <span class="cm"># "名古屋"（最後）</span>
+
+<span class="cm"># 集計 ← SnowflakeのCOUNT/SUM/MAX/MINに相当</span>
+<span class="fn">print</span>(<span class="fn">len</span>(amounts))  <span class="cm"># 5  ← COUNT(*)</span>
+<span class="fn">print</span>(<span class="fn">sum</span>(amounts))  <span class="cm"># 4860 ← SUM()</span>
+<span class="fn">print</span>(<span class="fn">max</span>(amounts))  <span class="cm"># 1500 ← MAX()</span>
+<span class="fn">print</span>(<span class="fn">min</span>(amounts))  <span class="cm"># 430  ← MIN()</span>
+
+<span class="cm"># 追加・削除</span>
+regions.<span class="fn">append</span>(<span class="st">"福岡"</span>)   <span class="cm"># 末尾に追加</span>
+regions.<span class="fn">remove</span>(<span class="st">"大阪"</span>)  <span class="cm"># 値を指定して削除</span>
+
+<span class="cm"># IN句の代わり</span>
+<span class="cm"># Snowflake: WHERE region IN ('東京', '大阪')</span>
+<span class="st">"東京"</span> <span class="kw">in</span> regions   <span class="cm"># True</span>
+<span class="st">"沖縄"</span> <span class="kw">in</span> regions   <span class="cm"># False`)}
+
+<h2>辞書（dict）</h2>
+<p>テーブルの1行（列名：値のペア）に似た構造です。</p>
+${cmp('snow',`<span class="cm">-- 1行のデータのイメージ</span>
+<span class="kw">SELECT</span>
+    <span class="nm">1</span>        <span class="kw">AS</span> id,
+    <span class="st">'Alice'</span>  <span class="kw">AS</span> name,
+    <span class="st">'営業'</span>   <span class="kw">AS</span> dept,
+    <span class="nm">450000</span>   <span class="kw">AS</span> salary
+<span class="kw">FROM</span> DUAL;`,'py',`<span class="cm"># 辞書 ＝ 1行のデータ</span>
+employee = {
+    <span class="st">"id"</span>:     <span class="nm">1</span>,
+    <span class="st">"name"</span>:   <span class="st">"Alice"</span>,
+    <span class="st">"dept"</span>:   <span class="st">"営業"</span>,
+    <span class="st">"salary"</span>: <span class="nm">450000</span>
+}
+<span class="fn">print</span>(employee[<span class="st">"name"</span>])  <span class="cm"># Alice</span>`)}
+
+${cb('py',`<span class="cm"># 辞書のリスト ＝ テーブルのイメージ</span>
+employees = [
+    {<span class="st">"id"</span>:<span class="nm">1</span>, <span class="st">"name"</span>:<span class="st">"Alice"</span>, <span class="st">"dept"</span>:<span class="st">"営業"</span>, <span class="st">"salary"</span>:<span class="nm">450000</span>},
+    {<span class="st">"id"</span>:<span class="nm">2</span>, <span class="st">"name"</span>:<span class="st">"Bob"</span>,   <span class="st">"dept"</span>:<span class="st">"技術"</span>, <span class="st">"salary"</span>:<span class="nm">620000</span>},
+    {<span class="st">"id"</span>:<span class="nm">3</span>, <span class="st">"name"</span>:<span class="st">"Carol"</span>, <span class="st">"dept"</span>:<span class="st">"営業"</span>, <span class="st">"salary"</span>:<span class="nm">510000</span>},
+]
+<span class="cm"># 1行目のnameを取得</span>
+<span class="fn">print</span>(employees[<span class="nm">0</span>][<span class="st">"name"</span>])  <span class="cm"># Alice</span>
+<span class="cm"># キーが存在しない場合のデフォルト値（NVLと同じ発想）</span>
+<span class="fn">print</span>(employees[<span class="nm">0</span>].<span class="fn">get</span>(<span class="st">"bonus"</span>, <span class="nm">0</span>))  <span class="cm"># 0`)}
+
+${tip('info','💡','<strong>この「辞書のリスト」という形がPandasのDataFrameの元になっています。</strong><br>後のレッスンで <code>pd.DataFrame(employees)</code> と書くだけでテーブルになります。')}
+
+${quizSection([
+  quiz('<code>nums = [10, 20, 30, 40]</code> のとき <code>nums[2]</code> の値は？',['A.  20','B.  30','C.  40'],1,'B が正解！インデックスは0始まりなので [0]=10, [1]=20, [2]=30 です。'),
+  quiz('リスト <code>items</code> に "apple" が含まれるか調べるコードは？',['A.  <code>items.contains("apple")</code>','B.  <code>"apple" in items</code>','C.  <code>items.find("apple")</code>'],1,'B が正解！<code>値 in リスト</code> でSnowflakeの <code>IN (値)</code> と同じ判定ができます。'),
+  quiz('辞書 <code>d = {"name":"Bob", "age":25}</code> から名前を取得するコードは？',['A.  <code>d[0]</code>','B.  <code>d.name</code>','C.  <code>d["name"]</code>'],2,'C が正解！辞書はキー名を <code>[ ]</code> で指定して値を取得します。'),
+])}
+${practice('リストの集計',
+  '以下のリストを使って、<strong>合計・平均・最大値・最小値</strong>を表示するコードを書きましょう。<br><code>sales = [320, 450, 280, 610, 390]</code>',
+  '<code>sum()</code>, <code>len()</code>, <code>max()</code>, <code>min()</code> を使います。平均は <code>sum(sales) / len(sales)</code> で計算できます。',
+  `sales = [<span class="nm">320</span>, <span class="nm">450</span>, <span class="nm">280</span>, <span class="nm">610</span>, <span class="nm">390</span>]
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"合計: {<span class="fn">sum</span>(sales)}"</span>)
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"平均: {<span class="fn">sum</span>(sales) / <span class="fn">len</span>(sales)}"</span>)
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"最大: {<span class="fn">max</span>(sales)}"</span>)
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"最小: {<span class="fn">min</span>(sales)}"</span>)`)}
+`
+},
+{
+  title:"条件分岐（if文）", badge:"basic",
+  content:`
+<div class="lesson-intro">
+  SnowflakeのSQLで <code>CASE WHEN</code> を使って値を分類したことがありますよね？Pythonの <code>if文</code> はそれとまったく同じ考え方です。「もし〇〇なら△△する、そうでなければ□□する」という処理を書きます。
+</div>
+
+<h2>if / elif / else の基本</h2>
+${cmp('snow',`<span class="cm">-- SnowflakeのCASE WHEN</span>
+<span class="kw">SELECT</span>
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> score >= <span class="nm">90</span> <span class="kw">THEN</span> <span class="st">'S'</span>
+    <span class="kw">WHEN</span> score >= <span class="nm">70</span> <span class="kw">THEN</span> <span class="st">'A'</span>
+    <span class="kw">WHEN</span> score >= <span class="nm">50</span> <span class="kw">THEN</span> <span class="st">'B'</span>
+    <span class="kw">ELSE</span> <span class="st">'C'</span>
+  <span class="kw">END</span> <span class="kw">AS</span> grade
+<span class="kw">FROM</span> test_results;`,'py',`<span class="cm"># Pythonのif/elif/else</span>
+score = <span class="nm">85</span>
+
+<span class="kw">if</span> score >= <span class="nm">90</span>:
+    grade = <span class="st">"S"</span>
+<span class="kw">elif</span> score >= <span class="nm">70</span>:
+    grade = <span class="st">"A"</span>
+<span class="kw">elif</span> score >= <span class="nm">50</span>:
+    grade = <span class="st">"B"</span>
+<span class="kw">else</span>:
+    grade = <span class="st">"C"</span>
+
+<span class="fn">print</span>(grade)  <span class="cm"># A`)}
+
+${tip('warn','⚠️','<strong>コロン（:）とインデントを忘れずに！</strong><br><code>if 条件:</code> の末尾に <code>:</code> が必要です。その次の行は必ず<strong>スペース4つ</strong>で字下げします。SQLのBEGIN/ENDの代わりがこのインデントです。')}
+
+<h2>比較演算子と論理演算子</h2>
+${cmp('snow',`<span class="cm">-- Snowflake</span>
+col = <span class="nm">10</span>      <span class="cm">-- 等しい</span>
+col <span class="op">&lt;&gt;</span> <span class="nm">5</span>      <span class="cm">-- 等しくない</span>
+col <span class="kw">BETWEEN</span> <span class="nm">5</span> <span class="kw">AND</span> <span class="nm">15</span>
+col <span class="kw">IS NULL</span>
+dept = <span class="st">'営業'</span> <span class="kw">AND</span> sales > <span class="nm">100</span>
+dept = <span class="st">'営業'</span> <span class="kw">OR</span>  dept = <span class="st">'技術'</span>`,'py',`<span class="cm"># Python</span>
+col == <span class="nm">10</span>       <span class="cm"># 等しい</span>
+col != <span class="nm">5</span>        <span class="cm"># 等しくない</span>
+<span class="nm">5</span> <= col <= <span class="nm">15</span>  <span class="cm"># BETWEEN</span>
+col <span class="kw">is</span> <span class="bi">None</span>     <span class="cm"># IS NULL</span>
+dept==<span class="st">'営業'</span> <span class="kw">and</span> sales><span class="nm">100</span>
+dept==<span class="st">'営業'</span> <span class="kw">or</span>  dept==<span class="st">'技術'</span>`)}
+
+<h2>実践例：売上ランク判定</h2>
+${cb('py',`amount = <span class="nm">380000</span>
+region = <span class="st">"東京"</span>
+
+<span class="kw">if</span> amount >= <span class="nm">500000</span>:
+    rank = <span class="st">"プラチナ"</span>
+<span class="kw">elif</span> amount >= <span class="nm">300000</span> <span class="kw">and</span> region == <span class="st">"東京"</span>:
+    rank = <span class="st">"ゴールド（東京補正）"</span>
+<span class="kw">elif</span> amount >= <span class="nm">300000</span>:
+    rank = <span class="st">"シルバー"</span>
+<span class="kw">else</span>:
+    rank = <span class="st">"ブロンズ"</span>
+
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"売上:{amount:,}円 → {rank}"</span>)
+<span class="cm"># 売上:380,000円 → ゴールド（東京補正）`)}
+
+${quizSection([
+  quiz('Pythonの <code>!=</code> はSnowflakeの何に相当する？',['A.  <code>=</code>','B.  <code>&lt;&gt;</code>','C.  <code>NOT</code>'],1,'B が正解！Snowflakeの <code>&lt;&gt;</code> はPythonでは <code>!=</code> と書きます。'),
+  quiz('次のコードの出力は？<br><code>x = 15</code><br><code>if x > 20: print("大") elif x > 10: print("中") else: print("小")</code>',['A.  大','B.  中','C.  小'],1,'B が正解！x=15 は 20より大きくないので最初のifはFalse、10より大きいのでelifがTrueになり「中」が表示されます。'),
+  quiz('Snowflakeの <code>BETWEEN 10 AND 20</code> と同じPythonの書き方は？',['A.  <code>x &gt;= 10 and x &lt;= 20</code>','B.  <code>x between 10 and 20</code>','C.  どちらも正解（A と <code>10 &lt;= x &lt;= 20</code> の2通り）'],2,'C が正解！<code>x >= 10 and x <= 20</code> か <code>10 <= x <= 20</code> のどちらでも書けます。後者がPythonらしい書き方です。'),
+])}
+${practice('CASE WHEN をPythonで再現',
+  '以下の条件をPythonの <code>if/elif/else</code> で書きましょう。<br>変数 <code>bmi</code> に対して：<br>・18.5未満 → "低体重"<br>・25未満 → "普通"<br>・30未満 → "過体重"<br>・それ以外 → "肥満"',
+  '<code>elif</code> を使って順番に条件を書きます。上の条件が先にチェックされるので、18.5以上は書かなくてOKです。',
+  `bmi = <span class="nm">22.4</span>
+
+<span class="kw">if</span> bmi < <span class="nm">18.5</span>:
+    category = <span class="st">"低体重"</span>
+<span class="kw">elif</span> bmi < <span class="nm">25</span>:
+    category = <span class="st">"普通"</span>
+<span class="kw">elif</span> bmi < <span class="nm">30</span>:
+    category = <span class="st">"過体重"</span>
+<span class="kw">else</span>:
+    category = <span class="st">"肥満"</span>
+
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"BMI {bmi} → {category}"</span>)  <span class="cm"># BMI 22.4 → 普通`)}
+`
+},
+{
+  title:"ループ処理（for文）", badge:"basic",
+  content:`
+<div class="lesson-intro">
+  SnowflakeのSQLは「テーブル全行に対して自動で処理」しますが、Pythonではfor文で「1件ずつ順番に処理」します。繰り返し作業を自動化する、プログラミングの基本中の基本です。
+</div>
+
+<h2>for文の基本</h2>
+${cb('py',`<span class="cm"># リストの全要素を順番に処理</span>
+regions = [<span class="st">"東京"</span>, <span class="st">"大阪"</span>, <span class="st">"名古屋"</span>]
+
+<span class="kw">for</span> region <span class="kw">in</span> regions:
+    <span class="fn">print</span>(<span class="fn">f</span><span class="st">"{region}の集計を開始します"</span>)
+<span class="cm"># 東京の集計を開始します</span>
+<span class="cm"># 大阪の集計を開始します</span>
+<span class="cm"># 名古屋の集計を開始します</span>
+
+<span class="cm"># 連番でループ（range）</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">3</span>):    <span class="cm"># 0, 1, 2</span>
+    <span class="fn">print</span>(i)
+
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>): <span class="cm"># 1, 2, 3, 4, 5</span>
+    <span class="fn">print</span>(i)
+
+<span class="cm"># インデックス番号と値を同時に取得（enumerate）</span>
+<span class="kw">for</span> i, region <span class="kw">in</span> <span class="fn">enumerate</span>(regions):
+    <span class="fn">print</span>(<span class="fn">f</span><span class="st">"{i+1}番目: {region}"</span>)`)}
+
+<h2>辞書のリストをfor文で処理（テーブル処理）</h2>
+${cmp('snow',`<span class="cm">-- Snowflake: 全行に一括適用</span>
+<span class="kw">SELECT</span>
+  name,
+  amount,
+  amount * <span class="nm">1.1</span> <span class="kw">AS</span> tax_amount
+<span class="kw">FROM</span> orders;`,'py',`<span class="cm"># Python: for文で1行ずつ処理</span>
+orders = [
+  {<span class="st">"name"</span>:<span class="st">"A商店"</span>, <span class="st">"amount"</span>:<span class="nm">10000</span>},
+  {<span class="st">"name"</span>:<span class="st">"B商店"</span>, <span class="st">"amount"</span>:<span class="nm">25000</span>},
+]
+<span class="kw">for</span> row <span class="kw">in</span> orders:
+  tax = row[<span class="st">"amount"</span>] * <span class="nm">1.1</span>
+  <span class="fn">print</span>(row[<span class="st">"name"</span>], tax)`)}
+
+<h2>リスト内包表記（1行でリストを作る）</h2>
+${cb('py',`prices = [<span class="nm">1000</span>, <span class="nm">2000</span>, <span class="nm">3000</span>, <span class="nm">500</span>]
+
+<span class="cm"># 通常のfor文</span>
+tax_prices = []
+<span class="kw">for</span> p <span class="kw">in</span> prices:
+    tax_prices.<span class="fn">append</span>(p * <span class="nm">1.1</span>)
+
+<span class="cm"># ↑ を1行で書く「リスト内包表記」（Pythonらしい書き方）</span>
+tax_prices = [p * <span class="nm">1.1</span> <span class="kw">for</span> p <span class="kw">in</span> prices]
+<span class="cm"># [1100.0, 2200.0, 3300.0, 550.0]</span>
+
+<span class="cm"># 条件付き（SnowflakeのWHEREに相当）</span>
+high_prices = [p <span class="kw">for</span> p <span class="kw">in</span> prices <span class="kw">if</span> p >= <span class="nm">1500</span>]
+<span class="cm"># [2000, 3000]`)}
+
+${tip('info','💡','<strong>Pandasを使うとfor文なしで全行処理できます！</strong><br>実務のデータ分析では、Pandasが内部で高速に全行処理してくれるので、大量データをfor文でループするのは避けた方が良いです。次のレッスン以降で学びます。')}
+
+${quizSection([
+  quiz('<code>range(2, 5)</code> で生成される数値は？',['A.  2, 3, 4, 5','B.  2, 3, 4','C.  1, 2, 3, 4, 5'],1,'B が正解！<code>range(start, stop)</code> は start から stop-1 までです。5は含まれません。'),
+  quiz('リスト内包表記 <code>[x*2 for x in [1,2,3]]</code> の結果は？',['A.  [1, 2, 3]','B.  [2, 4, 6]','C.  6'],1,'B が正解！各要素を2倍した新しいリスト <code>[2, 4, 6]</code> が作られます。'),
+  quiz('<code>enumerate()</code> を使う主な目的は？',['A.  リストを逆順にする','B.  インデックス番号と値を同時に取得する','C.  リストを並べ替える'],1,'B が正解！<code>for i, val in enumerate(list)</code> でインデックスと値を同時に取り出せます。'),
+])}
+${practice('for文でデータ処理',
+  '以下のリストを使って、<strong>各商品の税込価格（×1.08）</strong>を出力してください。<br><code>products = [("りんご", 200), ("バナナ", 150), ("みかん", 100)]</code><br>出力例：<code>りんご: 216.0円</code>',
+  'タプル（複数の値のペア）は <code>for name, price in products:</code> のように分解して受け取れます。',
+  `products = [(<span class="st">"りんご"</span>, <span class="nm">200</span>), (<span class="st">"バナナ"</span>, <span class="nm">150</span>), (<span class="st">"みかん"</span>, <span class="nm">100</span>)]
+
+<span class="kw">for</span> name, price <span class="kw">in</span> products:
+    tax_price = price * <span class="nm">1.08</span>
+    <span class="fn">print</span>(<span class="fn">f</span><span class="st">"{name}: {tax_price}円"</span>)
+<span class="cm"># りんご: 216.0円</span>
+<span class="cm"># バナナ: 162.0円</span>
+<span class="cm"># みかん: 108.0円`)}
+`
+},
+{
+  title:"関数（def）", badge:"basic",
+  content:`
+<div class="lesson-intro">
+  SnowflakeにはUDF（ユーザー定義関数）やストアドプロシージャがありますね。Pythonの <code>def</code> で作る関数も同じ考え方です。「よく使う処理をまとめて名前をつけ、何度でも呼び出せるようにする」ことが目的です。
+</div>
+
+<h2>関数の基本構造</h2>
+${cmp('snow',`<span class="cm">-- SnowflakeのUDF（JavaScript例）</span>
+<span class="kw">CREATE OR REPLACE FUNCTION</span>
+  calc_tax(price <span class="bi">FLOAT</span>)
+<span class="kw">RETURNS FLOAT</span>
+<span class="kw">AS</span> $$
+  <span class="kw">return</span> price * <span class="nm">1.1</span>;
+$$;
+
+<span class="cm">-- 呼び出し</span>
+<span class="kw">SELECT</span> <span class="fn">calc_tax</span>(<span class="nm">1000</span>);`,'py',`<span class="cm"># Pythonの関数定義</span>
+<span class="kw">def</span> <span class="fn">calc_tax</span>(price):
+    <span class="kw">return</span> price * <span class="nm">1.1</span>
+
+<span class="cm"># 呼び出し</span>
+result = <span class="fn">calc_tax</span>(<span class="nm">1000</span>)
+<span class="fn">print</span>(result)  <span class="cm"># 1100.0`)}
+
+${cb('py',`<span class="cm"># デフォルト引数 ← 省略時の値を設定できる</span>
+<span class="kw">def</span> <span class="fn">calc_tax</span>(price, rate=<span class="nm">0.1</span>):
+    <span class="kw">return</span> price * (<span class="nm">1</span> + rate)
+
+<span class="fn">calc_tax</span>(<span class="nm">1000</span>)         <span class="cm"># 1100.0（rate省略 → 0.1）</span>
+<span class="fn">calc_tax</span>(<span class="nm">1000</span>, <span class="nm">0.08</span>)  <span class="cm"># 1080.0（rate=0.08を指定）</span>
+
+<span class="cm"># 複数の戻り値（タプルとして返す）</span>
+<span class="kw">def</span> <span class="fn">get_stats</span>(data):
+    avg = <span class="fn">sum</span>(data) / <span class="fn">len</span>(data)
+    <span class="kw">return</span> <span class="fn">min</span>(data), <span class="fn">max</span>(data), avg
+
+low, high, avg = <span class="fn">get_stats</span>([<span class="nm">80</span>, <span class="nm">90</span>, <span class="nm">70</span>, <span class="nm">95</span>])
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"最小:{low} 最大:{high} 平均:{avg}"</span>)
+<span class="cm"># 最小:70 最大:95 平均:83.75`)}
+
+<h2>実践：データ品質チェック関数</h2>
+${cb('py',`<span class="kw">def</span> <span class="fn">check_row</span>(row):
+    <span class="st">"""1行のデータ品質をチェックする"""</span>
+    errors = []
+
+    <span class="cm"># NOT NULL チェック</span>
+    <span class="kw">if</span> row.<span class="fn">get</span>(<span class="st">"customer_id"</span>) <span class="kw">is</span> <span class="bi">None</span>:
+        errors.<span class="fn">append</span>(<span class="st">"customer_id がNULL"</span>)
+
+    <span class="cm"># 範囲チェック</span>
+    amount = row.<span class="fn">get</span>(<span class="st">"amount"</span>, <span class="nm">0</span>)
+    <span class="kw">if</span> amount <= <span class="nm">0</span>:
+        errors.<span class="fn">append</span>(<span class="st">f"amount が不正: {amount}"</span>)
+
+    <span class="cm"># マスタ存在チェック</span>
+    valid_regions = [<span class="st">"東京"</span>, <span class="st">"大阪"</span>, <span class="st">"名古屋"</span>]
+    <span class="kw">if</span> row.<span class="fn">get</span>(<span class="st">"region"</span>) <span class="kw">not in</span> valid_regions:
+        errors.<span class="fn">append</span>(<span class="st">f"未知のregion: {row.get('region')}"</span>)
+
+    <span class="kw">return</span> errors
+
+<span class="cm"># テスト</span>
+row = {<span class="st">"customer_id"</span>: <span class="bi">None</span>, <span class="st">"amount"</span>: -<span class="nm">100</span>, <span class="st">"region"</span>: <span class="st">"沖縄"</span>}
+<span class="fn">print</span>(<span class="fn">check_row</span>(row))
+<span class="cm"># ['customer_id がNULL', 'amount が不正: -100', '未知のregion: 沖縄']`)}
+
+${quizSection([
+  quiz('Pythonで関数を定義するキーワードは？',['A.  <code>function</code>','B.  <code>def</code>','C.  <code>func</code>'],1,'B が正解！<code>def 関数名(引数):</code> で関数を定義します。'),
+  quiz('関数の戻り値を指定するキーワードは？',['A.  <code>output</code>','B.  <code>result</code>','C.  <code>return</code>'],2,'C が正解！<code>return 値</code> で関数の処理結果を返します。SnowflakeのRETURNSと同じ概念です。'),
+  quiz('<code>def greet(name, greeting="こんにちは"):</code> を <code>greet("田中")</code> と呼ぶとどうなる？',['A.  エラーになる','B.  <code>greeting</code> は <code>"こんにちは"</code> が使われる','C.  <code>greeting</code> は <code>None</code> になる'],1,'B が正解！デフォルト引数は省略されたときに自動的に使われます。'),
+])}
+${practice('関数を作ろう',
+  '売上金額 <code>amount</code> を受け取り、以下のランクを返す関数 <code>get_rank(amount)</code> を作成してください。<br>・100万円以上 → "S"<br>・50万円以上 → "A"<br>・20万円以上 → "B"<br>・それ以下 → "C"',
+  '<code>def get_rank(amount):</code> の中でif/elifを書き、<code>return</code> で返します。',
+  `<span class="kw">def</span> <span class="fn">get_rank</span>(amount):
+    <span class="kw">if</span> amount >= <span class="nm">1000000</span>:
+        <span class="kw">return</span> <span class="st">"S"</span>
+    <span class="kw">elif</span> amount >= <span class="nm">500000</span>:
+        <span class="kw">return</span> <span class="st">"A"</span>
+    <span class="kw">elif</span> amount >= <span class="nm">200000</span>:
+        <span class="kw">return</span> <span class="st">"B"</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="st">"C"</span>
+
+<span class="fn">print</span>(<span class="fn">get_rank</span>(<span class="nm">750000</span>))  <span class="cm"># A</span>
+<span class="fn">print</span>(<span class="fn">get_rank</span>(<span class="nm">150000</span>))  <span class="cm"># C`)}
+`
+},
+{
+  title:"Pandas入門 — DataFrameとSQL", badge:"analysis",
+  content:`
+<div class="lesson-intro">
+  ここからはデータ分析の本番！<strong>Pandas</strong>はPythonのデータ分析ライブラリで、<strong>DataFrame（データフレーム）</strong>というテーブル形式でデータを扱えます。SnowflakeのテーブルとほぼそのままPythonで操作できます。
+</div>
+
+${tip('snow','❄️','<strong>インストール方法：</strong><code>pip install pandas</code><br>ファイルの先頭に <code>import pandas as pd</code> と書くことでPandasを使えるようになります。<code>pd</code> という略称をつけるのが慣習です。')}
+
+<h2>DataFrameの作成</h2>
+${cb('py',`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># 辞書からDataFrameを作成（テーブルに相当）</span>
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"ORDER_ID"</span>:  [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>],
+    <span class="st">"CUSTOMER"</span>: [<span class="st">"Alice"</span>, <span class="st">"Bob"</span>, <span class="st">"Carol"</span>, <span class="st">"Alice"</span>],
+    <span class="st">"REGION"</span>:   [<span class="st">"東京"</span>, <span class="st">"大阪"</span>, <span class="st">"東京"</span>, <span class="st">"大阪"</span>],
+    <span class="st">"AMOUNT"</span>:   [<span class="nm">15000</span>, <span class="nm">28000</span>, <span class="nm">9500</span>, <span class="nm">42000</span>]
+})
+<span class="fn">print</span>(df)
+<span class="cm">#    ORDER_ID CUSTOMER REGION  AMOUNT</span>
+<span class="cm"># 0         1    Alice     東京   15000</span>
+<span class="cm"># 1         2      Bob     大阪   28000</span>
+<span class="cm"># 2         3    Carol     東京    9500</span>
+<span class="cm"># 3         4    Alice     大阪   42000`)}
+
+<h2>基本的な確認コマンド</h2>
+${cmp('snow',`<span class="cm">-- データ確認</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> orders <span class="kw">LIMIT</span> <span class="nm">5</span>;
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> orders;
+<span class="kw">DESCRIBE TABLE</span> orders;
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*), <span class="fn">AVG</span>(amount),
+       <span class="fn">MIN</span>(amount), <span class="fn">MAX</span>(amount)
+<span class="kw">FROM</span> orders;`,'py',`<span class="cm"># データ確認</span>
+df.<span class="fn">head</span>()        <span class="cm"># 先頭5行</span>
+<span class="fn">len</span>(df)          <span class="cm"># 行数</span>
+df.<span class="fn">info</span>()        <span class="cm"># 列名・型・NULL数</span>
+df.<span class="fn">describe</span>()   <span class="cm"># 基本統計量一括
+                  # (count/mean/min/max/std)</span>`)}
+
+${cb('py',`<span class="cm"># よく使う確認コマンド一覧</span>
+df.shape          <span class="cm"># (行数, 列数) → (4, 4)</span>
+df.columns        <span class="cm"># 列名一覧</span>
+df.dtypes         <span class="cm"># 各列のデータ型</span>
+df.<span class="fn">head</span>(<span class="nm">3</span>)       <span class="cm"># 先頭3行</span>
+df.<span class="fn">tail</span>(<span class="nm">3</span>)       <span class="cm"># 末尾3行</span>
+
+<span class="cm"># NULL確認（SnowflakeのCOUNT_IF(col IS NULL)に相当）</span>
+df.<span class="fn">isnull</span>().<span class="fn">sum</span>()
+<span class="cm"># ORDER_ID     0</span>
+<span class="cm"># CUSTOMER     0</span>
+<span class="cm"># REGION       0</span>
+<span class="cm"># AMOUNT       0</span>
+
+<span class="cm"># 重複行の確認</span>
+df.<span class="fn">duplicated</span>().<span class="fn">sum</span>()   <span class="cm"># 重複件数</span>`)}
+
+${quizSection([
+  quiz('Pandasを慣習通りに読み込む正しいコードは？',['A.  <code>import pandas</code>','B.  <code>import pandas as pd</code>','C.  <code>from pandas import DataFrame</code>'],1,'B が正解！<code>as pd</code> と略称をつけると <code>pd.DataFrame()</code> のように短く書けます。'),
+  quiz('<code>df.shape</code> が返す値は？',['A.  列名のリスト','B.  行数のみ','C.  (行数, 列数) のタプル'],2,'C が正解！<code>df.shape</code> は <code>(100, 5)</code> のように (行数, 列数) を返します。'),
+  quiz('DataFrameの各列のNULL数を確認するコードは？',['A.  <code>df.null_count()</code>','B.  <code>df.isnull().sum()</code>','C.  <code>df.count_null()</code>'],1,'B が正解！<code>isnull()</code> でTrue/Falseに変換し、<code>sum()</code> でTrueの件数（=NULL数）を集計します。'),
+])}
+${practice('DataFrameを作ろう',
+  '以下のデータを <code>pd.DataFrame()</code> で作成し、<code>shape</code> と <code>describe()</code> を確認してください。<br>商品A:1200円, 商品B:3500円, 商品C:800円, 商品D:2200円',
+  '<code>{"商品名": [...], "価格": [...]}</code> という辞書をpd.DataFrameに渡します。',
+  `<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"商品名"</span>: [<span class="st">"商品A"</span>, <span class="st">"商品B"</span>, <span class="st">"商品C"</span>, <span class="st">"商品D"</span>],
+    <span class="st">"価格"</span>:   [<span class="nm">1200</span>, <span class="nm">3500</span>, <span class="nm">800</span>, <span class="nm">2200</span>]
+})
+<span class="fn">print</span>(df.shape)      <span class="cm"># (4, 2)</span>
+<span class="fn">print</span>(df.<span class="fn">describe</span>()) <span class="cm"># 価格の統計量`)}
+`
+},
+{
+  title:"フィルタ・列選択（SELECT / WHERE）", badge:"analysis",
+  content:`
+<div class="lesson-intro">
+  SQLで一番よく使う <code>SELECT 列名 FROM テーブル WHERE 条件</code> をPandasで書く方法を学びます。構文は違いますが、<strong>考え方はまったく同じ</strong>です。SQLを知っているので、対応表を見るだけですぐ書けるようになります。
+</div>
+
+<h2>列の選択（SELECT）</h2>
+${cmp('snow',`<span class="cm">-- 1列</span>
+<span class="kw">SELECT</span> amount <span class="kw">FROM</span> orders;
+
+<span class="cm">-- 複数列</span>
+<span class="kw">SELECT</span> customer, amount
+<span class="kw">FROM</span> orders;
+
+<span class="cm">-- 計算列</span>
+<span class="kw">SELECT</span>
+  amount,
+  amount * <span class="nm">1.1</span> <span class="kw">AS</span> tax_amount
+<span class="kw">FROM</span> orders;`,'py',`<span class="cm"># 1列（Seriesが返る）</span>
+df[<span class="st">"AMOUNT"</span>]
+
+<span class="cm"># 複数列（DataFrameが返る）</span>
+df[[<span class="st">"CUSTOMER"</span>, <span class="st">"AMOUNT"</span>]]
+
+<span class="cm"># 計算列の追加</span>
+df[<span class="st">"TAX_AMOUNT"</span>] = (
+  df[<span class="st">"AMOUNT"</span>] * <span class="nm">1.1</span>
+)`)}
+
+<h2>行のフィルタ（WHERE）</h2>
+${cmp('snow',`<span class="cm">-- 単一条件</span>
+<span class="kw">WHERE</span> region = <span class="st">'東京'</span>
+
+<span class="cm">-- AND条件</span>
+<span class="kw">WHERE</span> region = <span class="st">'東京'</span>
+  <span class="kw">AND</span> amount > <span class="nm">10000</span>
+
+<span class="cm">-- OR条件</span>
+<span class="kw">WHERE</span> region = <span class="st">'東京'</span>
+   <span class="kw">OR</span> region = <span class="st">'大阪'</span>
+
+<span class="cm">-- IN</span>
+<span class="kw">WHERE</span> region <span class="kw">IN</span>
+  (<span class="st">'東京'</span>,<span class="st">'大阪'</span>)
+
+<span class="cm">-- NULL除外</span>
+<span class="kw">WHERE</span> amount <span class="kw">IS NOT NULL</span>
+
+<span class="cm">-- LIKE（SnowflakeはILIKE=大小文字無視）</span>
+<span class="kw">WHERE</span> name <span class="kw">ILIKE</span> <span class="st">'%田%'</span>`,'py',`<span class="cm"># 単一条件</span>
+df[df[<span class="st">"REGION"</span>]==<span class="st">"東京"</span>]
+
+<span class="cm"># AND（&を使い各条件を括弧で囲む）</span>
+df[(df[<span class="st">"REGION"</span>]==<span class="st">"東京"</span>) &
+   (df[<span class="st">"AMOUNT"</span>]><span class="nm">10000</span>)]
+
+<span class="cm"># OR（|を使う）</span>
+df[(df[<span class="st">"REGION"</span>]==<span class="st">"東京"</span>) |
+   (df[<span class="st">"REGION"</span>]==<span class="st">"大阪"</span>)]
+
+<span class="cm"># IN</span>
+df[df[<span class="st">"REGION"</span>].<span class="fn">isin</span>(
+  [<span class="st">"東京"</span>,<span class="st">"大阪"</span>])]
+
+<span class="cm"># NULL除外</span>
+df[df[<span class="st">"AMOUNT"</span>].<span class="fn">notna</span>()]
+
+<span class="cm"># ILIKE（大小文字無視の部分一致）</span>
+df[df[<span class="st">"NAME"</span>].<span class="fn">str</span>.<span class="fn">contains</span>(
+  <span class="st">"田"</span>, case=<span class="bi">False</span>)]`)}
+
+${tip('warn','⚠️','<strong>Pandasのand/orは &/| を使う！</strong><br>Pythonの通常の <code>and</code> / <code>or</code> はPandasの条件結合では使えません。<code>&</code>（AND）と <code>|</code>（OR）を使い、各条件を必ず <code>( )</code> で囲みましょう。')}
+
+<h2>query()メソッド（SQLライクな書き方）</h2>
+${cb('py',`<span class="cm"># query()を使うとWHERE句に近い書き方ができる</span>
+df.<span class="fn">query</span>(<span class="st">"REGION == '東京' and AMOUNT > 10000"</span>)
+
+<span class="cm"># Python変数を使う場合は @ でエスケープ</span>
+target_region = <span class="st">"東京"</span>
+min_amount    = <span class="nm">10000</span>
+df.<span class="fn">query</span>(<span class="st">"REGION == @target_region and AMOUNT > @min_amount"</span>)
+
+<span class="cm"># 結果の行数確認</span>
+result = df.<span class="fn">query</span>(<span class="st">"REGION == '東京'"</span>)
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"東京の件数: {len(result)}件"</span>)`)}
+
+${quizSection([
+  quiz('複数列を選択するPandasの正しい書き方は？',['A.  <code>df["col1", "col2"]</code>','B.  <code>df[["col1", "col2"]]</code>','C.  <code>df.select(["col1","col2"])</code>'],1,'B が正解！複数列はリストで渡すため <code>[[ ]]</code> のように二重括弧になります。'),
+  quiz('SnowflakeのIN句 <code>WHERE region IN (\'東京\',\'大阪\')</code> に相当するPandasのコードは？',['A.  <code>df[df["region"] == ["東京","大阪"]]</code>','B.  <code>df[df["region"].isin(["東京","大阪"])]</code>','C.  <code>df[df["region"].in(["東京","大阪"])]</code>'],1,'B が正解！PandasのIN句には <code>.isin(リスト)</code> を使います。'),
+  quiz('SnowflakeのIS NOT NULLに対応するPandasのメソッドは？',['A.  <code>.not_null()</code>','B.  <code>.notnull()</code> または <code>.notna()</code>','C.  <code>.drop_null()</code>'],1,'B が正解！<code>.notna()</code> または <code>.notnull()</code> でNULLでない行を抽出します。'),
+])}
+${practice('WHERE句を再現する',
+  '以下のDataFrameから、<strong>「REGION が 東京 かつ AMOUNT が 20000 以上」</strong>の行だけを抽出してください。<br><code>df = pd.DataFrame({"REGION":["東京","大阪","東京","東京"], "AMOUNT":[15000,30000,25000,8000]})</code>',
+  '<code>df[(条件1) & (条件2)]</code> の形で書きます。各条件を括弧で囲むのを忘れずに。',
+  `<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"REGION"</span>: [<span class="st">"東京"</span>,<span class="st">"大阪"</span>,<span class="st">"東京"</span>,<span class="st">"東京"</span>],
+    <span class="st">"AMOUNT"</span>: [<span class="nm">15000</span>,<span class="nm">30000</span>,<span class="nm">25000</span>,<span class="nm">8000</span>]
+})
+
+result = df[(df[<span class="st">"REGION"</span>] == <span class="st">"東京"</span>) & (df[<span class="st">"AMOUNT"</span>] >= <span class="nm">20000</span>)]
+<span class="fn">print</span>(result)
+<span class="cm">#   REGION  AMOUNT</span>
+<span class="cm"># 2     東京   25000`)}
+`
+},
+{
+  title:"集計・グループ化（GROUP BY）", badge:"analysis",
+  content:`
+<div class="lesson-intro">
+  SnowflakeでGROUP BYを使って集計するように、Pandasではgroupbyとaggでほぼ同じことができます。構文は違いますが<strong>「グループ化してから集計する」という流れは同じ</strong>です。ここが使えるとデータ分析の幅が一気に広がります！
+</div>
+
+<h2>groupby()の基本</h2>
+${cmp('snow',`<span class="cm">-- GROUP BY 基本</span>
+<span class="kw">SELECT</span>
+  region,
+  <span class="fn">COUNT</span>(*)        <span class="kw">AS</span> cnt,
+  <span class="fn">SUM</span>(amount)     <span class="kw">AS</span> total,
+  <span class="fn">AVG</span>(amount)     <span class="kw">AS</span> avg_amt,
+  <span class="fn">MAX</span>(amount)     <span class="kw">AS</span> max_amt
+<span class="kw">FROM</span> orders
+<span class="kw">GROUP BY</span> region
+<span class="kw">ORDER BY</span> total <span class="kw">DESC</span>;`,'py',`result = (
+  df.<span class="fn">groupby</span>(<span class="st">"REGION"</span>)[<span class="st">"AMOUNT"</span>]
+  .<span class="fn">agg</span>(
+    cnt   = <span class="st">"count"</span>,
+    total = <span class="st">"sum"</span>,
+    avg   = <span class="st">"mean"</span>,
+    mx    = <span class="st">"max"</span>
+  )
+  .<span class="fn">reset_index</span>()
+  .<span class="fn">sort_values</span>(<span class="st">"total"</span>,
+    ascending=<span class="bi">False</span>)
+)`)}
+
+${cb('py',`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"REGION"</span>: [<span class="st">"東京"</span>,<span class="st">"大阪"</span>,<span class="st">"東京"</span>,<span class="st">"名古屋"</span>,<span class="st">"大阪"</span>],
+    <span class="st">"AMOUNT"</span>: [<span class="nm">15000</span>,<span class="nm">28000</span>,<span class="nm">9500</span>,<span class="nm">42000</span>,<span class="nm">13000</span>]
+})
+
+<span class="cm"># 地域別の合計・平均</span>
+result = df.<span class="fn">groupby</span>(<span class="st">"REGION"</span>)[<span class="st">"AMOUNT"</span>].<span class="fn">agg</span>(
+    cnt=<span class="st">"count"</span>, total=<span class="st">"sum"</span>, avg=<span class="st">"mean"</span>
+).<span class="fn">reset_index</span>()
+<span class="fn">print</span>(result)
+
+<span class="cm"># HAVINGに相当（集計後フィルタ）</span>
+<span class="cm"># GROUP BY region HAVING SUM(amount) >= 20000</span>
+filtered = result[result[<span class="st">"total"</span>] >= <span class="nm">20000</span>]
+<span class="fn">print</span>(filtered)
+
+<span class="cm"># 複数列でグループ化</span>
+<span class="cm"># GROUP BY region, month</span>
+df.<span class="fn">groupby</span>([<span class="st">"REGION"</span>, <span class="st">"MONTH"</span>])[<span class="st">"AMOUNT"</span>].<span class="fn">sum</span>()</pre>
+`)}
+
+${tip('snow','❄️','<strong>reset_index() を忘れずに！</strong><br>groupby後のデータは「インデックス」としてグループキーが入った特殊な形です。<code>.reset_index()</code> をつけると通常のDataFrameに戻り、列として扱えるようになります。')}
+
+<h2>ピボットテーブル（PIVOT相当）</h2>
+${cb('py',`<span class="cm"># pivot_table（Excelのピボットテーブルと同じ発想）</span>
+pivot = df.<span class="fn">pivot_table</span>(
+    values=<span class="st">"AMOUNT"</span>,
+    index=<span class="st">"REGION"</span>,
+    aggfunc={<span class="st">"AMOUNT"</span>: [<span class="st">"sum"</span>, <span class="st">"count"</span>, <span class="st">"mean"</span>]}
+)
+<span class="fn">print</span>(pivot)`)}
+
+${quizSection([
+  quiz('groupby後に <code>reset_index()</code> を呼ぶ理由は？',['A.  行をソートするため','B.  グループキーを通常の列に戻すため','C.  NULL行を削除するため'],1,'B が正解！groupby後のインデックスになったグループキーを通常の列として扱えるようにします。'),
+  quiz('SnowflakeのHAVING句に相当するPandasの操作は？',['A.  groupby前にフィルタする','B.  groupby後に結果DataFrameをフィルタする','C.  agg()の中で条件を書く'],1,'B が正解！groupbyで集計した結果のDataFrameに対して条件フィルタをかけます。これがHAVINGと同じです。'),
+  quiz('<code>df.groupby("region")["amount"].agg(total="sum")</code> の <code>total</code> は何を指す？',['A.  グループのキー列名','B.  集計後の新しい列名','C.  元の列名（amountの別名）'],1,'B が正解！<code>新しい列名="集計関数"</code> の形で指定します。SnowflakeのSUM(amount) AS total と同じです。'),
+])}
+${practice('GROUP BYを再現する',
+  '以下のデータで<strong>「部門別の従業員数と平均給与」</strong>を集計してください。<br><code>dept: ["営業","技術","営業","技術","人事","営業"]</code><br><code>salary: [400,600,450,700,350,520]</code>',
+  '<code>groupby("dept")["salary"].agg(count="count", avg="mean")</code> の形を使います。',
+  `<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"dept"</span>:   [<span class="st">"営業"</span>,<span class="st">"技術"</span>,<span class="st">"営業"</span>,<span class="st">"技術"</span>,<span class="st">"人事"</span>,<span class="st">"営業"</span>],
+    <span class="st">"salary"</span>: [<span class="nm">400</span>,<span class="nm">600</span>,<span class="nm">450</span>,<span class="nm">700</span>,<span class="nm">350</span>,<span class="nm">520</span>]
+})
+
+result = df.<span class="fn">groupby</span>(<span class="st">"dept"</span>)[<span class="st">"salary"</span>].<span class="fn">agg</span>(
+    count=<span class="st">"count"</span>,
+    avg=<span class="st">"mean"</span>
+).<span class="fn">reset_index</span>()
+<span class="fn">print</span>(result)
+<span class="cm">#   dept  count        avg</span>
+<span class="cm"># 0   人事      1  350.000000</span>
+<span class="cm"># 1   営業      3  456.666667</span>
+<span class="cm"># 2   技術      2  650.000000`)}
+`
+},
+{
+  title:"テーブル結合（JOIN）", badge:"analysis",
+  content:`
+<div class="lesson-intro">
+  SnowflakeのJOINと同じ操作をPandasの <code>merge()</code> で行えます。INNER JOIN / LEFT JOINなどの種類もそのまま使えます。SQLのJOINを理解しているあなたには、<code>how=</code> パラメータの対応を覚えるだけです。
+</div>
+
+<h2>merge()でJOIN</h2>
+${cmp('snow',`<span class="cm">-- INNER JOIN</span>
+<span class="kw">SELECT</span>
+  o.order_id,
+  o.amount,
+  c.customer_name,
+  c.region
+<span class="kw">FROM</span> MYDB.PUBLIC.ORDERS o
+<span class="kw">INNER JOIN</span> MYDB.PUBLIC.CUSTOMERS c
+  <span class="kw">ON</span> o.customer_id = c.id;`,'py',`pd.<span class="fn">merge</span>(
+    orders,
+    customers,
+    left_on=<span class="st">"customer_id"</span>,
+    right_on=<span class="st">"id"</span>,
+    how=<span class="st">"inner"</span>  <span class="cm"># INNER JOIN</span>
+)`)}
+
+${cb('py',`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+orders = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"order_id"</span>:    [<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>],
+    <span class="st">"customer_id"</span>: [<span class="nm">10</span>,<span class="nm">20</span>,<span class="nm">10</span>,<span class="nm">30</span>],  <span class="cm"># 30は存在しない</span>
+    <span class="st">"amount"</span>:      [<span class="nm">15000</span>,<span class="nm">28000</span>,<span class="nm">9500</span>,<span class="nm">42000</span>]
+})
+customers = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"id"</span>:   [<span class="nm">10</span>, <span class="nm">20</span>],
+    <span class="st">"name"</span>: [<span class="st">"Alice"</span>, <span class="st">"Bob"</span>]
+})
+
+<span class="cm"># INNER JOIN（両方に存在する行のみ）</span>
+inner = pd.<span class="fn">merge</span>(orders, customers,
+    left_on=<span class="st">"customer_id"</span>, right_on=<span class="st">"id"</span>, how=<span class="st">"inner"</span>)
+<span class="cm"># order_id=4（customer_id=30）は除外される → 3行</span>
+
+<span class="cm"># LEFT JOIN（ordersは全件 + customersにあれば補完）</span>
+left = pd.<span class="fn">merge</span>(orders, customers,
+    left_on=<span class="st">"customer_id"</span>, right_on=<span class="st">"id"</span>, how=<span class="st">"left"</span>)
+<span class="cm"># order_id=4も残り name=NaN → 4行</span>`)}
+
+<h2>JOINの種類まとめ</h2>
+${cmp('snow',`INNER JOIN   ← 両方に存在する行
+LEFT  JOIN   ← 左テーブル全件
+RIGHT JOIN   ← 右テーブル全件
+FULL OUTER JOIN ← 両テーブル全件`,'py',`how=<span class="st">"inner"</span>   ← 両方に存在する行
+how=<span class="st">"left"</span>    ← 左テーブル全件
+how=<span class="st">"right"</span>   ← 右テーブル全件
+how=<span class="st">"outer"</span>   ← 両テーブル全件`)}
+
+<h2>縦結合（UNION ALL）</h2>
+${cmp('snow',`<span class="cm">-- Snowflake: UNION ALL</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> sales_2023
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> sales_2024;`,'py',`<span class="cm"># Pandas: concat</span>
+pd.<span class="fn">concat</span>(
+  [df_2023, df_2024],
+  ignore_index=<span class="bi">True</span>
+)`)}
+
+${quizSection([
+  quiz('SnowflakeのLEFT JOINに対応するmerge()の引数は？',['A.  how="left_join"','B.  how="left"','C.  how="outer_left"'],1,'B が正解！<code>how="left"</code> でSnowflakeのLEFT JOINと同じ動作になります。'),
+  quiz('LEFT JOINで右テーブルに一致しない場合、Pandasではどうなる？',['A.  その行が削除される','B.  エラーになる','C.  右テーブルの列が NaN（NULL相当）になる'],2,'C が正解！LEFT JOINで右テーブルに対応行がない場合、Python/PandasではNaN（NULLに相当）が入ります。'),
+  quiz('複数のDataFrameを縦に結合する（UNION ALL）のは？',['A.  pd.merge()','B.  pd.concat()','C.  pd.join()'],1,'B が正解！縦結合（行追加）は <code>pd.concat([df1, df2])</code>、横結合（列追加）は <code>pd.merge()</code> です。'),
+])}
+${practice('LEFT JOINを書いてみよう',
+  '商品テーブルと在庫テーブルをLEFT JOINして、在庫のない商品もNaNで含めた結果を作ってください。<br>products: {id:[1,2,3], name:["A","B","C"]}<br>stock: {product_id:[1,2], qty:[100,50]}',
+  '<code>pd.merge(products, stock, left_on="id", right_on="product_id", how="left")</code>',
+  `<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+products = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"id"</span>:   [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>],
+    <span class="st">"name"</span>: [<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>]
+})
+stock = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"product_id"</span>: [<span class="nm">1</span>, <span class="nm">2</span>],
+    <span class="st">"qty"</span>:        [<span class="nm">100</span>, <span class="nm">50</span>]
+})
+
+result = pd.<span class="fn">merge</span>(products, stock,
+    left_on=<span class="st">"id"</span>, right_on=<span class="st">"product_id"</span>,
+    how=<span class="st">"left"</span>)
+<span class="fn">print</span>(result)
+<span class="cm">#    id name  product_id    qty</span>
+<span class="cm"># 0   1    A         1.0  100.0</span>
+<span class="cm"># 1   2    B         2.0   50.0</span>
+<span class="cm"># 2   3    C         NaN    NaN  ← 在庫なし`)}
+`
+},
+{
+  title:"データ可視化（グラフ作成）", badge:"analysis",
+  content:`
+<div class="lesson-intro">
+  SQLだけではできなかった「グラフの作成」がPythonの最大の強みの一つです。<code>matplotlib</code> と <code>seaborn</code> の2つのライブラリで、棒グラフ・折れ線・散布図などを手軽に作れます。
+</div>
+
+${tip('snow','❄️','<strong>インストール：</strong><code>pip install matplotlib seaborn</code><br>Jupyter Notebookを使うとグラフがノート内に表示されて便利です。')}
+
+<h2>基本のグラフ（df.plot）</h2>
+${cb('py',`<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> japanize_matplotlib   <span class="cm"># 日本語対応（pip install japanize-matplotlib）</span>
+
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"月"</span>:     [<span class="st">"1月"</span>,<span class="st">"2月"</span>,<span class="st">"3月"</span>,<span class="st">"4月"</span>,<span class="st">"5月"</span>],
+    <span class="st">"売上"</span>:   [<span class="nm">120</span>,<span class="nm">150</span>,<span class="nm">130</span>,<span class="nm">180</span>,<span class="nm">200</span>],
+    <span class="st">"費用"</span>:   [<span class="nm">80</span>,<span class="nm">90</span>,<span class="nm">95</span>,<span class="nm">100</span>,<span class="nm">110</span>]
+})
+
+<span class="cm"># 棒グラフ（比較に最適）</span>
+df.<span class="fn">plot</span>(x=<span class="st">"月"</span>, y=<span class="st">"売上"</span>, kind=<span class="st">"bar"</span>,
+       title=<span class="st">"月別売上"</span>, color=<span class="st">"steelblue"</span>)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">show</span>()
+
+<span class="cm"># 折れ線グラフ（推移に最適）</span>
+df.<span class="fn">plot</span>(x=<span class="st">"月"</span>, y=[<span class="st">"売上"</span>,<span class="st">"費用"</span>],
+       kind=<span class="st">"line"</span>, marker=<span class="st">"o"</span>, title=<span class="st">"売上・費用推移"</span>)
+plt.<span class="fn">show</span>()`)}
+
+<h2>seabornで高品質なグラフ</h2>
+${cb('py',`<span class="kw">import</span> seaborn <span class="kw">as</span> sns
+
+<span class="cm"># 部門別給与の箱ひげ図（分布・外れ値確認）</span>
+sns.<span class="fn">boxplot</span>(data=df, x=<span class="st">"dept"</span>, y=<span class="st">"salary"</span>)
+plt.<span class="fn">title</span>(<span class="st">"部門別給与分布"</span>)
+plt.<span class="fn">show</span>()
+
+<span class="cm"># 相関ヒートマップ（どの列が相関しているか）</span>
+corr = df.<span class="fn">select_dtypes</span>(<span class="st">"number"</span>).<span class="fn">corr</span>()
+sns.<span class="fn">heatmap</span>(corr, annot=<span class="bi">True</span>, cmap=<span class="st">"Blues"</span>, fmt=<span class="st">".2f"</span>)
+plt.<span class="fn">title</span>(<span class="st">"相関行列"</span>)
+plt.<span class="fn">show</span>()
+
+<span class="cm"># 散布図（2変数の関係）</span>
+sns.<span class="fn">scatterplot</span>(data=df, x=<span class="st">"age"</span>, y=<span class="st">"salary"</span>,
+               hue=<span class="st">"dept"</span>, palette=<span class="st">"tab10"</span>)
+plt.<span class="fn">show</span>()`)}
+
+<h2>グラフ種類早見表</h2>
+${cb('py',`<span class="cm"># df.plot(kind=xxx) で指定するkind一覧</span>
+<span class="cm"># "bar"     棒グラフ    → カテゴリ別の比較</span>
+<span class="cm"># "barh"    横棒グラフ  → ランキング表示</span>
+<span class="cm"># "line"    折れ線      → 時系列の推移</span>
+<span class="cm"># "hist"    ヒストグラム → 分布の確認</span>
+<span class="cm"># "box"     箱ひげ図    → 分布・外れ値</span>
+<span class="cm"># "scatter" 散布図      → 2変数の相関</span>
+<span class="cm"># "pie"     円グラフ    → 構成比</span>
+<span class="cm"># "area"    面グラフ    → 積み上げ推移</span>`)}
+
+${tip('success','🎉','<strong>コース修了おめでとうございます！</strong><br>Python基礎（変数・リスト・条件分岐・ループ・関数）とデータ分析（Pandas・フィルタ・集計・JOIN・可視化）をSnowflake SQLとの比較で学びました。<br>次のステップ：<strong>Jupyter Notebook</strong> で実際のSnowflakeデータを使って練習してみましょう！')}
+
+${quizSection([
+  quiz('<code>df.plot(kind="bar")</code> で作成されるグラフは？',['A.  折れ線グラフ','B.  棒グラフ','C.  円グラフ'],1,'B が正解！kind="bar"が棒グラフ、"line"が折れ線、"pie"が円グラフです。'),
+  quiz('相関行列をヒートマップで可視化するのに使うseabornの関数は？',['A.  sns.boxplot()','B.  sns.heatmap()','C.  sns.barplot()'],1,'B が正解！<code>sns.heatmap(df.corr())</code> で相関行列のヒートマップを作れます。'),
+  quiz('時系列データ（月別売上の推移）を表示するのに最も適したグラフは？',['A.  円グラフ（pie）','B.  箱ひげ図（box）','C.  折れ線グラフ（line）'],2,'C が正解！時系列の推移は折れ線グラフが最も直感的に変化を伝えられます。'),
+])}
+${practice('棒グラフを作ろう',
+  '以下のデータで地域別売上の棒グラフを作成してください。<br><code>region: ["東京","大阪","名古屋","福岡"]</code><br><code>sales: [850, 620, 430, 290]</code>',
+  '<code>df.plot(x="region", y="sales", kind="bar", title="地域別売上")</code> の形で書きます。',
+  `<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+df = pd.<span class="fn">DataFrame</span>({
+    <span class="st">"region"</span>: [<span class="st">"東京"</span>,<span class="st">"大阪"</span>,<span class="st">"名古屋"</span>,<span class="st">"福岡"</span>],
+    <span class="st">"sales"</span>:  [<span class="nm">850</span>, <span class="nm">620</span>, <span class="nm">430</span>, <span class="nm">290</span>]
+})
+
+df.<span class="fn">plot</span>(x=<span class="st">"region"</span>, y=<span class="st">"sales"</span>,
+       kind=<span class="st">"bar"</span>, title=<span class="st">"地域別売上"</span>,
+       color=<span class="st">"steelblue"</span>, legend=<span class="bi">False</span>)
+plt.<span class="fn">ylabel</span>(<span class="st">"売上（万円）"</span>)
+plt.<span class="fn">tight_layout</span>()
+plt.<span class="fn">show</span>()`)}
+`
+}
+];
+
+// ─── state ─────────────────────────────────────────────────────
+let current = 0;
+const completed = new Set();
+
+// ─── build nav ─────────────────────────────────────────────────
+function buildNav(){
+  const nav = document.getElementById('nav');
+  const secs = [{label:'Python 基礎',ids:[0,1,2,3,4,5]},{label:'データ分析',ids:[6,7,8,9,10,11]}];
+  secs.forEach(s=>{
+    const h=document.createElement('div');h.className='nav-section';h.textContent=s.label;nav.appendChild(h);
+    s.ids.forEach(id=>{
+      if(id>=lessons.length)return;
+      const el=document.createElement('div');el.className='nav-item';el.id='nav-'+id;
+      el.innerHTML=`<div class="nav-num">${id+1}</div><span>${lessons[id].title}</span>`;
+      el.onclick=()=>goTo(id);nav.appendChild(el);
+    });
+  });
+}
+
+// ─── render ────────────────────────────────────────────────────
+function render(){
+  const l=lessons[current];
+  document.getElementById('lesson-title').textContent=l.title;
+  const b=document.getElementById('lesson-badge');
+  b.textContent=l.badge==='analysis'?'データ分析':'基礎';
+  b.className='lesson-badge '+(l.badge==='analysis'?'badge-analysis':'badge-basic');
+  document.getElementById('content').innerHTML=l.content;
+  document.getElementById('lesson-counter').textContent=`${current+1} / ${lessons.length}`;
+  document.getElementById('btn-prev').disabled=current===0;
+  document.getElementById('btn-next').textContent=current===lessons.length-1?'完了 ✓':'次へ →';
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  const ni=document.getElementById('nav-'+current);
+  if(ni){ni.classList.add('active');ni.scrollIntoView({block:'nearest'});}
+  document.getElementById('content').scrollTop=0;
+  updateProgress();
+}
+
+function goTo(id){
+  markDone(current);
+  current=id;render();
+}
+function navigate(dir){
+  const n=current+dir;
+  if(n<0||n>=lessons.length)return;
+  goTo(n);
+}
+function markDone(id){
+  completed.add(id);
+  const ni=document.getElementById('nav-'+id);
+  if(ni){ni.classList.add('done');ni.querySelector('.nav-num').textContent='✓';}
+}
+function updateProgress(){
+  completed.add(current);
+  const pct=(completed.size/lessons.length)*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=`${completed.size} / ${lessons.length} レッスン完了`;
+}
+
+// ─── quiz ───────────────────────────────────────────────────────
+function answer(el,correct){
+  const box=el.closest('.quiz-box');
+  if(box.dataset.answered)return;
+  box.dataset.answered='1';
+  const fb=box.querySelector('.quiz-feedback');
+  el.classList.add(correct?'correct':'wrong');
+  box.querySelectorAll('.quiz-opt').forEach(o=>{if(o!==el)o.classList.add('disabled');});
+  fb.classList.add('show',correct?'ok':'ng');
+  if(!correct)fb.textContent='不正解… 正解は: '+fb.textContent;
+}
+
+// ─── practice ──────────────────────────────────────────────────
+function toggleEl(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('show');
+}
+
+// ─── copy ──────────────────────────────────────────────────────
+function copyCode(btn){
+  const pre=btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent='コピー済み!';
+    setTimeout(()=>btn.textContent='コピー',1500);
+  });
+}
+
+buildNav();render();
+</script>
+</body>
+</html>
